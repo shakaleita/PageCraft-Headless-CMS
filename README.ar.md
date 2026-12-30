@@ -2,6 +2,10 @@
 
 # PageCraft — إدارة المحتوى
 
+
+![مخطط آلية عمل PageCraft](docs/portfolio-cover.svg)
+
+
 **الحلول الرقمية 9 | هندسة تطبيقات الويب**
 
 [النسخة الإنجليزية](README.md) · [تحميل الشفرة المصدرية](https://github.com/shakaleita/PageCraft-Headless-CMS/archive/refs/heads/main.zip) · [نتائج الاختبارات](https://github.com/shakaleita/PageCraft-Headless-CMS/actions)
