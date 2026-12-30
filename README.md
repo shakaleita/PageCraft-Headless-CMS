@@ -1,5 +1,7 @@
 # PageCraft — Digital Solution9 Engineering Portfolio
 
+[العربية](README.ar.md) · English edition
+
 <!-- DS9-discovery -->
 **Headless CMS and content management system — full-stack source code and local demo.**
 
