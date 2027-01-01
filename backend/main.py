@@ -136,3 +136,27 @@ def published_index():
 
 from security import install_auth
 install_auth(app,DB)
+
+from typing import Literal
+class PublicationLine(BaseModel):
+    id:int=Field(gt=0,strict=True)
+    expected_version:int=Field(ge=1,strict=True)
+    expected_status:Literal['Draft','Published']
+    status:Literal['Draft','Published']
+class PublicationBatch(BaseModel):
+    changes:list[PublicationLine]=Field(min_length=1,max_length=50)
+
+@app.post('/api/pages/batch-publish')
+def publish_batch(payload:PublicationBatch):
+    if len({x.id for x in payload.changes})!=len(payload.changes):raise HTTPException(422,'Duplicate page ID')
+    with db() as con:
+        con.execute('BEGIN IMMEDIATE')
+        changed=0
+        for line in payload.changes:
+            page=con.execute('SELECT version,status FROM pages WHERE id=?',(line.id,)).fetchone()
+            if not page or page['version']!=line.expected_version or page['status']!=line.expected_status:
+                raise HTTPException(409,'Page changed; review before publishing')
+            if line.status!=line.expected_status:
+                con.execute('UPDATE pages SET status=? WHERE id=?',(line.status,line.id))
+                changed+=1
+        return {'processed':len(payload.changes),'changed':changed}
