@@ -75,3 +75,16 @@ def test_edit_rejects_stale_document_version_without_writing_revision():
     data=next(x for x in client.get('/api/items').json() if x['id']==ident)
     assert data['title']=='Second' and data['version']==2
     assert len(client.get(f'/api/revisions/{ident}').json())==2
+
+
+def test_batch_publication_preserves_drafts_on_conflict():
+    a=client.post('/api/items',json={'slug':'batch-publish-a','title':'A','body':'Draft A'}).json()['id']
+    b=client.post('/api/items',json={'slug':'batch-publish-b','title':'B','body':'Draft B'}).json()['id']
+    changes=[{'id':a,'expected_version':1,'expected_status':'Draft','status':'Published'},{'id':b,'expected_version':2,'expected_status':'Draft','status':'Published'}]
+    route='/api/pages/batch-publish'
+    assert client.post(route,json={'changes':changes}).status_code==409
+    assert client.get('/api/public/batch-publish-a').status_code==404
+    changes[1]['expected_version']=1
+    assert client.post(route,json={'changes':changes}).json()['changed']==2
+    assert client.get('/api/public/batch-publish-a').status_code==200
+    assert client.post(route,json={'changes':changes}).status_code==409
