@@ -9,7 +9,6 @@ from pathlib import Path
 
 DB = Path(os.environ.get("APP_DB", str(Path(__file__).parent / "app.db")))
 app = FastAPI(title=APP_TITLE, version="0.3.0")
-app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","), allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 @contextmanager
 def db():
@@ -136,6 +135,8 @@ def published_index():
 
 from security import install_auth
 install_auth(app,DB)
+# Added after the auth guard so it wraps it: a browser must be able to read 401 and 429 replies.
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","), allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 from typing import Literal
 class PublicationLine(BaseModel):

@@ -5,10 +5,11 @@ import {createRoot} from 'react-dom/client';
 import './styles.css';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const meta = {"id": 10, "title": "PageCraft", "description": "Versioned headless content management", "createTitle": "Create new page", "listTitle": "Pages"};
-const fields = [["slug", "Page slug", "text", "about-us"], ["title", "Title", "text", "About us"], ["body", "Page content", "textarea", "Welcome to the site."], ["status", "Status", "select", "Draft|Draft|Published"]];
+const fields = [["slug", "Page slug", "text", "about-us"], ["title", "Title", "text", "About us"], ["body", "Page content", "textarea", "Welcome to the site."]];
 const defaults = Object.fromEntries(fields.map(([key,,type,initial])=>[key,type==='select'?initial.split('|')[1]:initial]));
 const request = async(path,options={})=>{
  const r=await fetch(API+path,{...options,credentials:'include',headers:{'Content-Type':'application/json',...(options.headers||{})}});
+ if(r.status===401)window.dispatchEvent(new Event('session-expired'));
  if(r.status===204)return null;
  let data=await r.json().catch(()=>({detail:'Unexpected server response'}));
  if(!r.ok)throw new Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail||data));

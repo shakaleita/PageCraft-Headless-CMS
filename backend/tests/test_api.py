@@ -88,3 +88,9 @@ def test_batch_publication_preserves_drafts_on_conflict():
     assert client.post(route,json={'changes':changes}).json()['changed']==2
     assert client.get('/api/public/batch-publish-a').status_code==200
     assert client.post(route,json={'changes':changes}).status_code==409
+
+
+def test_new_pages_always_start_as_drafts():
+    created=client.post('/api/items',json={'slug':'starts-as-draft','title':'T','body':'B','status':'Published'}).json()
+    assert created['status']=='Draft'
+    assert client.get('/api/public/starts-as-draft').status_code==404
